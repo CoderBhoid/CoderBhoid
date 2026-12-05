@@ -1,0 +1,46 @@
+name: Interactive Poll
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  tally-vote:
+    if: startsWith(github.event.issue.title, 'vote:')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Tally vote
+        env:
+          POLL_TITLE: ${{ github.event.issue.title }}
+        run: python3 scripts/poll.py
+
+      - name: Commit and push README
+        run: |
+          git config user.name "CoderBhoid"
+          git config user.email "officialbhoid@gmail.com"
+          if git diff --quiet -- README.md; then
+            echo "No changes to README.md"
+            exit 0
+          fi
+          git add README.md
+          git commit -m "chore(poll): tally vote from #${{ github.event.issue.number }}"
+          git push
+
+      - name: Thank and close issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment "${{ github.event.issue.number }}" --body "Vote counted! Thanks for chiming in."
+          gh issue close "${{ github.event.issue.number }}"
