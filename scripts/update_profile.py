@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -20,7 +20,6 @@ DEFAULT_README = REPO_ROOT / "README.md"
 DEFAULT_GRAPH_DARK = REPO_ROOT / "assets" / "productivity-dark.svg"
 DEFAULT_GRAPH_LIGHT = REPO_ROOT / "assets" / "productivity-light.svg"
 REQUEST_TIMEOUT_SECONDS = 15
-GRAPH_DAYS = 30
 
 
 @dataclass(frozen=True)
@@ -40,8 +39,9 @@ class HuggingFaceStats:
 
 
 @dataclass(frozen=True)
-class DayContribution:
-    day: date
+class MonthContribution:
+    year: int
+    month: int
     count: int
 
 
@@ -63,6 +63,15 @@ def fetch_json(url: str, headers: dict[str, str] | None = None, data: bytes | No
     req = urllib.request.Request(url, headers=req_headers, data=data)
     with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_SECONDS) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def graphql_query(query: str, variables: dict[str, Any], token: str) -> dict[str, Any]:
+    payload = json.dumps({"query": query, "variables": variables}).encode("utf-8")
+    return fetch_json(
+        "https://api.github.com/graphql",
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        data=payload,
+    )
 
 
 def fetch_github_stats(username: str, token: str | None) -> GitHubStats:
@@ -94,71 +103,77 @@ def fetch_github_stats(username: str, token: str | None) -> GitHubStats:
     )
 
 
-def fetch_contributions_30d(username: str, token: str | None, today_utc: date) -> list[DayContribution]:
-    start_day = today_utc - timedelta(days=GRAPH_DAYS - 1)
-    counts: dict[date, int] = {start_day + timedelta(days=i): 0 for i in range(GRAPH_DAYS)}
+def fetch_multiyear_contributions(username: str, token: str | None, today_utc: date) -> list[MonthContribution]:
+    if not token:
+        return [MonthContribution(year=today_utc.year, month=m, count=0) for m in range(1, today_utc.month + 1)]
 
-    if token:
-        query = """
-        query($login: String!, $from: DateTime!, $to: DateTime!) {
-          user(login: $login) {
-            contributionsCollection(from: $from, to: $to) {
-              contributionCalendar {
-                weeks {
-                  contributionDays {
-                    date
-                    contributionCount
-                  }
-                }
+    years_query = """
+    query($login: String!) {
+      user(login: $login) {
+        contributionsCollection {
+          contributionYears
+        }
+      }
+    }
+    """
+    resp = graphql_query(years_query, {"login": username}, token)
+    years = sorted(
+        int(y)
+        for y in resp.get("data", {}).get("user", {}).get("contributionsCollection", {}).get("contributionYears", [])
+    )
+    if not years:
+        years = [today_utc.year]
+
+    cal_query = """
+    query($login: String!, $from: DateTime!, $to: DateTime!) {
+      user(login: $login) {
+        contributionsCollection(from: $from, to: $to) {
+          contributionCalendar {
+            weeks {
+              contributionDays {
+                date
+                contributionCount
               }
             }
           }
         }
-        """
-        payload = json.dumps({
-            "query": query,
-            "variables": {
+      }
+    }
+    """
+    monthly: dict[tuple[int, int], int] = {}
+    for year in years:
+        end_date = today_utc.isoformat() if year == today_utc.year else f"{year}-12-31"
+        cal_resp = graphql_query(
+            cal_query,
+            {
                 "login": username,
-                "from": f"{start_day.isoformat()}T00:00:00Z",
-                "to": f"{today_utc.isoformat()}T23:59:59Z",
+                "from": f"{year}-01-01T00:00:00Z",
+                "to": f"{end_date}T23:59:59Z",
             },
-        }).encode("utf-8")
-        try:
-            resp = fetch_json(
-                "https://api.github.com/graphql",
-                headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-                data=payload,
-            )
-            weeks = (
-                resp.get("data", {})
-                .get("user", {})
-                .get("contributionsCollection", {})
-                .get("contributionCalendar", {})
-                .get("weeks", [])
-            )
-            for week in weeks:
-                for day_entry in week.get("contributionDays", []):
-                    d = date.fromisoformat(day_entry["date"])
-                    if d in counts:
-                        counts[d] = int(day_entry["contributionCount"])
-            return [DayContribution(day=d, count=counts[d]) for d in sorted(counts)]
-        except (urllib.error.URLError, urllib.error.HTTPError, KeyError, ValueError, TypeError) as exc:
-            print(f"warning: GraphQL contributions fallback ({exc})", file=sys.stderr)
+            token,
+        )
+        max_month = today_utc.month if year == today_utc.year else 12
+        for m in range(1, max_month + 1):
+            monthly.setdefault((year, m), 0)
 
-    # Fallback: count public events when token is absent
-    try:
-        events = fetch_json(f"https://api.github.com/users/{username}/events/public?per_page=100")
-        if isinstance(events, list):
-            for ev in events:
-                created = ev.get("created_at", "")
-                if len(created) >= 10:
-                    d = date.fromisoformat(created[:10])
-                    if d in counts:
-                        counts[d] += 1
-    except (urllib.error.URLError, urllib.error.HTTPError, ValueError) as exc:
-        print(f"warning: public events fetch failed ({exc})", file=sys.stderr)
+        weeks = (
+            cal_resp.get("data", {})
+            .get("user", {})
+            .get("contributionsCollection", {})
+            .get("contributionCalendar", {})
+            .get("weeks", [])
+        )
+        for week in weeks:
+            for day_entry in week.get("contributionDays", []):
+                d = date.fromisoformat(day_entry["date"])
+                key = (d.year, d.month)
+                if key in monthly:
+                    monthly[key] += int(day_entry["contributionCount"])
 
-    return [DayContribution(day=d, count=counts[d]) for d in sorted(counts)]
+    # Trim leading zero-only months before first real activity
+    sorted_keys = sorted(monthly)
+    first_active = next((i for i, k in enumerate(sorted_keys) if monthly[k] > 0), 0)
+    return [MonthContribution(year=y, month=m, count=monthly[(y, m)]) for y, m in sorted_keys[first_active:]]
 
 
 def fetch_huggingface_stats(username: str) -> HuggingFaceStats | None:
@@ -188,9 +203,9 @@ def fetch_huggingface_stats(username: str) -> HuggingFaceStats | None:
         return None
 
 
-def render_productivity_svg(days: list[DayContribution], dark: bool) -> str:
-    w, h = 840, 200
-    pad_l, pad_r, pad_t, pad_b = 44, 28, 48, 34
+def render_productivity_svg(months: list[MonthContribution], dark: bool) -> str:
+    w, h = 840, 220
+    pad_l, pad_r, pad_t, pad_b = 48, 28, 50, 36
     plot_w = w - pad_l - pad_r
     plot_h = h - pad_t - pad_b
 
@@ -202,13 +217,16 @@ def render_productivity_svg(days: list[DayContribution], dark: bool) -> str:
     accent = "#FF6B00" if dark else "#EC5E27"
     area_opacity = "0.18" if dark else "0.14"
 
-    total = sum(d.count for d in days)
-    peak = max((d.count for d in days), default=1)
-    y_max = max(peak, 4)
+    total = sum(m.count for m in months)
+    peak = max((m.count for m in months), default=1)
+    y_max = max(peak, 10)
+    start_year = months[0].year if months else date.today().year
+    end_year = months[-1].year if months else date.today().year
+    span_label = f"{start_year}–{end_year}" if start_year != end_year else f"{start_year}"
 
-    coords: list[tuple[float, float, DayContribution]] = []
-    n = max(len(days) - 1, 1)
-    for i, item in enumerate(days):
+    coords: list[tuple[float, float, MonthContribution]] = []
+    n = max(len(months) - 1, 1)
+    for i, item in enumerate(months):
         x = pad_l + (plot_w * i / n)
         y = pad_t + plot_h - (plot_h * item.count / y_max)
         coords.append((x, y, item))
@@ -227,31 +245,36 @@ def render_productivity_svg(days: list[DayContribution], dark: bool) -> str:
             f'  <text x="{pad_l - 8}" y="{gy + 4:.1f}" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="{muted}">{val}</text>'
         )
 
+    year_markers = []
+    seen_years: set[int] = set()
+    for i, (x, _, item) in enumerate(coords):
+        if item.year not in seen_years and (item.month == 1 or i == 0):
+            seen_years.add(item.year)
+            if i > 0:
+                year_markers.append(
+                    f'  <line x1="{x:.1f}" y1="{pad_t}" x2="{x:.1f}" y2="{pad_t + plot_h}" stroke="{grid}" stroke-width="1" stroke-dasharray="3,3"/>'
+                )
+            anchor = "start" if i == 0 else "middle"
+            year_markers.append(
+                f'  <text x="{x:.1f}" y="{h - 11}" text-anchor="{anchor}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="{muted}">{item.year}</text>'
+            )
+
     dots = "\n".join(
         f'  <circle cx="{x:.1f}" cy="{y:.1f}" r="2.8" fill="{accent}" stroke="{bg}" stroke-width="1.2"/>'
         for x, y, item in coords
         if item.count > 0
     )
 
-    x_labels = []
-    for idx in (0, len(coords) // 2, len(coords) - 1):
-        if 0 <= idx < len(coords):
-            x, _, item = coords[idx]
-            anchor = "start" if idx == 0 else ("end" if idx == len(coords) - 1 else "middle")
-            x_labels.append(
-                f'  <text x="{x:.1f}" y="{h - 10}" text-anchor="{anchor}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="{muted}">{item.day.strftime("%b %d")}</text>'
-            )
-
     return "\n".join([
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="30-day GitHub productivity graph">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Multi-year GitHub progress graph">',
         f'  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="{bg}" stroke="{border}" stroke-width="1"/>',
-        f'  <text x="{pad_l}" y="26" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="{fg}">30-Day Contribution Activity</text>',
-        f'  <text x="{w - pad_r}" y="26" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="{muted}">{total} contributions · peak {peak}/day</text>',
+        f'  <text x="{pad_l}" y="27" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13.5" font-weight="600" fill="{fg}">GitHub Progress ({span_label})</text>',
+        f'  <text x="{w - pad_r}" y="27" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="{muted}">{total} total · peak {peak}/mo</text>',
         *grid_lines,
+        *year_markers,
         f'  <polygon points="{area_pts}" fill="{accent}" fill-opacity="{area_opacity}"/>',
         f'  <polyline points="{line_pts}" fill="none" stroke="{accent}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>',
         dots,
-        *x_labels,
         '</svg>',
     ])
 
@@ -280,13 +303,13 @@ def update_all(
 
     gh_stats = fetch_github_stats(GITHUB_USER, token)
     hf_stats = fetch_huggingface_stats(HUGGINGFACE_USER)
-    contributions = fetch_contributions_30d(GITHUB_USER, token, today_utc)
+    months = fetch_multiyear_contributions(GITHUB_USER, token, today_utc)
 
     original_readme = readme_path.read_text(encoding="utf-8")
     updated_readme = replace_section(original_readme, "stats", render_stats_line(gh_stats, hf_stats, today_utc))
 
-    dark_svg = render_productivity_svg(contributions, dark=True)
-    light_svg = render_productivity_svg(contributions, dark=False)
+    dark_svg = render_productivity_svg(months, dark=True)
+    light_svg = render_productivity_svg(months, dark=False)
 
     changed = (
         updated_readme != original_readme
@@ -297,8 +320,8 @@ def update_all(
     )
 
     if dry_run:
-        total_30d = sum(d.count for d in contributions)
-        print(f"dry-run: changed={changed} repos={gh_stats.public_repos} stars={gh_stats.total_stars} 30d_contribs={total_30d}")
+        total_all = sum(m.count for m in months)
+        print(f"dry-run: changed={changed} repos={gh_stats.public_repos} stars={gh_stats.total_stars} months={len(months)} total_contribs={total_all}")
         return changed
 
     if updated_readme != original_readme:
@@ -317,7 +340,7 @@ def update_all(
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Sync live GitHub, HuggingFace, and 30-day productivity graph")
+    parser = argparse.ArgumentParser(description="Sync live GitHub, HuggingFace, and multi-year progress graph")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--readme", type=Path, default=DEFAULT_README)
     parser.add_argument("--graph-dark", type=Path, default=DEFAULT_GRAPH_DARK)

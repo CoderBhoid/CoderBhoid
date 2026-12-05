@@ -1,26 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="200" viewBox="0 0 840 200" role="img" aria-label="30-day GitHub productivity graph">
-  <rect x="0.5" y="0.5" width="839" height="199" rx="10" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
-  <text x="44" y="26" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#1F2328">30-Day Contribution Activity</text>
-  <text x="812" y="26" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#656D76">148 contributions · peak 62/day</text>
-  <line x1="44" y1="48.0" x2="812" y2="48.0" stroke="#EAECEF" stroke-width="1"/>
-  <text x="36" y="52.0" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#656D76">62</text>
-  <line x1="44" y1="107.0" x2="812" y2="107.0" stroke="#EAECEF" stroke-width="1"/>
-  <text x="36" y="111.0" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#656D76">31</text>
-  <line x1="44" y1="166.0" x2="812" y2="166.0" stroke="#EAECEF" stroke-width="1"/>
-  <text x="36" y="170.0" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#656D76">0</text>
-  <polygon points="44.0,166.0 44.0,120.3 70.5,48.0 97.0,127.9 123.4,133.6 149.9,154.6 176.4,166.0 202.9,166.0 229.4,164.1 255.9,162.2 282.3,166.0 308.8,166.0 335.3,166.0 361.8,166.0 388.3,166.0 414.8,166.0 441.2,166.0 467.7,166.0 494.2,166.0 520.7,166.0 547.2,166.0 573.7,166.0 600.1,166.0 626.6,166.0 653.1,166.0 679.6,166.0 706.1,164.1 732.6,162.2 759.0,166.0 785.5,166.0 812.0,141.3 812.0,166.0" fill="#EC5E27" fill-opacity="0.14"/>
-  <polyline points="44.0,120.3 70.5,48.0 97.0,127.9 123.4,133.6 149.9,154.6 176.4,166.0 202.9,166.0 229.4,164.1 255.9,162.2 282.3,166.0 308.8,166.0 335.3,166.0 361.8,166.0 388.3,166.0 414.8,166.0 441.2,166.0 467.7,166.0 494.2,166.0 520.7,166.0 547.2,166.0 573.7,166.0 600.1,166.0 626.6,166.0 653.1,166.0 679.6,166.0 706.1,164.1 732.6,162.2 759.0,166.0 785.5,166.0 812.0,141.3" fill="none" stroke="#EC5E27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="44.0" cy="120.3" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
-  <circle cx="70.5" cy="48.0" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
-  <circle cx="97.0" cy="127.9" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
-  <circle cx="123.4" cy="133.6" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
-  <circle cx="149.9" cy="154.6" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
-  <circle cx="229.4" cy="164.1" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
-  <circle cx="255.9" cy="162.2" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
-  <circle cx="706.1" cy="164.1" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
-  <circle cx="732.6" cy="162.2" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
-  <circle cx="812.0" cy="141.3" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
-  <text x="44.0" y="190" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#656D76">Nov 06</text>
-  <text x="441.2" y="190" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#656D76">Nov 21</text>
-  <text x="812.0" y="190" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#656D76">Dec 05</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="220" viewBox="0 0 840 220" role="img" aria-label="Multi-year GitHub progress graph">
+  <rect x="0.5" y="0.5" width="839" height="219" rx="10" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+  <text x="48" y="27" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13.5" font-weight="600" fill="#1F2328">GitHub Progress (2025–2026)</text>
+  <text x="812" y="27" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#656D76">648 total · peak 173/mo</text>
+  <line x1="48" y1="50.0" x2="812" y2="50.0" stroke="#EAECEF" stroke-width="1"/>
+  <text x="40" y="54.0" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#656D76">173</text>
+  <line x1="48" y1="117.0" x2="812" y2="117.0" stroke="#EAECEF" stroke-width="1"/>
+  <text x="40" y="121.0" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#656D76">86</text>
+  <line x1="48" y1="184.0" x2="812" y2="184.0" stroke="#EAECEF" stroke-width="1"/>
+  <text x="40" y="188.0" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#656D76">0</text>
+  <text x="48.0" y="209" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#656D76">2025</text>
+  <line x1="211.7" y1="50" x2="211.7" y2="184" stroke="#EAECEF" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="211.7" y="209" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#656D76">2026</text>
+  <polygon points="48.0,184.0 48.0,182.5 102.6,167.0 157.1,156.9 211.7,176.3 266.3,172.4 320.9,184.0 375.4,142.9 430.0,66.3 484.6,125.9 539.1,166.2 593.7,158.4 648.3,175.5 702.9,163.1 757.4,50.0 812.0,170.8 812.0,184.0" fill="#EC5E27" fill-opacity="0.14"/>
+  <polyline points="48.0,182.5 102.6,167.0 157.1,156.9 211.7,176.3 266.3,172.4 320.9,184.0 375.4,142.9 430.0,66.3 484.6,125.9 539.1,166.2 593.7,158.4 648.3,175.5 702.9,163.1 757.4,50.0 812.0,170.8" fill="none" stroke="#EC5E27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="48.0" cy="182.5" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
+  <circle cx="102.6" cy="167.0" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
+  <circle cx="157.1" cy="156.9" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
+  <circle cx="211.7" cy="176.3" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
+  <circle cx="266.3" cy="172.4" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
+  <circle cx="375.4" cy="142.9" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
+  <circle cx="430.0" cy="66.3" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
+  <circle cx="484.6" cy="125.9" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
+  <circle cx="539.1" cy="166.2" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
+  <circle cx="593.7" cy="158.4" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
+  <circle cx="648.3" cy="175.5" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
+  <circle cx="702.9" cy="163.1" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
+  <circle cx="757.4" cy="50.0" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
+  <circle cx="812.0" cy="170.8" r="2.8" fill="#EC5E27" stroke="#FFFFFF" stroke-width="1.2"/>
 </svg>
