@@ -5,8 +5,6 @@
 
 🌐 **Portfolio:** [**bhoid.sednium.com**](https://bhoid.sednium.com) · 🧪 **Lab:** [**sednium.com**](https://sednium.com) · 🤗 **HuggingFace:** [**Bhoidy**](https://huggingface.co/Bhoidy)
 
----
-
 ### ⚡ [Sednium](https://sednium.com)
 
 - 🌌 [**Oorty**](https://oorty.sednium.com) — *`oorty.sednium.com`*
@@ -26,16 +24,6 @@
 <!--START_SECTION:stats-->
 📊 **Live Stats:** `10` GitHub repos · `83` stars · `5` HF models · `1` dataset · `3` spaces *(synced 2026-12-05 UTC)*
 <!--END_SECTION:stats-->
-
----
-
-### 📈 Progress Over the Years
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/productivity-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="assets/productivity-light.svg" />
-  <img alt="Multi-year GitHub progress graph" src="assets/productivity-light.svg" width="100%" />
-</picture>
 
 <details>
 <summary>🐍 <b>Contribution Snake</b> <i>(click to expand)</i></summary>
