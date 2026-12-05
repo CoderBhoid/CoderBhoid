@@ -3,7 +3,7 @@
 > *I like building cool stuff that works.*  
 > I'm into **astrophysics** 🔭, **math** 📐, **machine learning** 🧠, **stargazing** ✨, and *a lot more*.
 
-🌐 **Portfolio:** [**bhoid.sednium.com**](https://bhoid.sednium.com) · 🧪 **Lab:** [**sednium.com**](https://sednium.com) · 🤗 **HuggingFace:** [**Bhoidy**](https://huggingface.co/Bhoidy)
+🌐 **Portfolio:** [**bhoid.sednium.com**](https://bhoid.sednium.com) · 🧪 **Lab:** [**sednium.com**](https://sednium.com) · 🤗 **HuggingFace:** [**Bhoidy**](https://huggingface.co/Bhoidy) · 📊 **Kaggle:** [**Bhoidy**](https://www.kaggle.com/bhoidy)
 
 ### ⚡ [Sednium](https://sednium.com)
 
@@ -23,6 +23,7 @@
 ### 🛠️ Open Source & 🤗 HuggingFace
 
 - 🤗 [**`Bhoidy` on HuggingFace**](https://huggingface.co/Bhoidy) — *Models, datasets, and spaces*
+- 📊 [**`Bhoidy` on Kaggle**](https://www.kaggle.com/bhoidy) — *Notebooks, datasets, and experiments*
 - 🤖 [**`gemini-bridge`**](https://github.com/CoderBhoid/gemini-bridge) — *Turn chatbox LLMs into tool-using agents*
 - ⛏️ [**`aternos-ai-bridge`**](https://github.com/CoderBhoid/aternos-ai-bridge) — *Connect a Minecraft server to an LLM*
 - 🧬 [**`PokeTools`**](https://github.com/CoderBhoid/PokeTools) — *Offline-first Pokémon companion app*
