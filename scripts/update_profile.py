@@ -18,16 +18,6 @@ HUGGINGFACE_USER = "Bhoidy"
 DEFAULT_README = Path(__file__).resolve().parent.parent / "README.md"
 REQUEST_TIMEOUT_SECONDS = 15
 
-DAILY_STATUS_LINES = (
-    "tuning context windows and agent harnesses",
-    "benchmarking compact storage rings in ai-format",
-    "wiring browser bridges and tool loops in gemini-bridge",
-    "shipping Minecraft server tooling in Kotlin and TypeScript",
-    "building deterministic workflows that stay out of the way",
-    "profiling prompt latency and local memory layouts",
-    "keeping builds clean and commits small",
-)
-
 
 @dataclass(frozen=True)
 class GitHubStats:
@@ -123,33 +113,22 @@ def fetch_huggingface_stats(username: str) -> HuggingFaceStats | None:
 
 
 def render_hf_section(stats: HuggingFaceStats) -> str:
-    payload = json.dumps(
-        {
-            "user": stats.username,
-            "models": stats.models,
-            "datasets": stats.datasets,
-            "spaces": stats.spaces,
-            "likes": stats.likes,
-            "followers": stats.followers,
-        },
-        indent=2,
-    )
+    profile_url = f"https://huggingface.co/{stats.username}"
     return (
-        f"Profile: [huggingface.co/{stats.username}](https://huggingface.co/{stats.username})\n\n"
-        f"```json\n{payload}\n```"
+        "| HuggingFace | Models | Datasets | Spaces | Likes | Followers |\n"
+        "| --- | --- | --- | --- | --- | --- |\n"
+        f"| [`{stats.username}`]({profile_url}) | {stats.models} | {stats.datasets} "
+        f"| {stats.spaces} | {stats.likes} | {stats.followers} |"
     )
 
 
 def render_pulse_section(stats: GitHubStats, sync_date: date) -> str:
-    day_index = sync_date.toordinal() % len(DAILY_STATUS_LINES)
-    status_line = DAILY_STATUS_LINES[day_index]
+    profile_url = f"https://github.com/{GITHUB_USER}"
     return (
-        "```text\n"
-        f"last_sync_utc : {sync_date.isoformat()}\n"
-        f"public_repos  : {stats.public_repos}\n"
-        f"total_stars   : {stats.total_stars}\n"
-        f"status        : {status_line}\n"
-        "```"
+        "| GitHub | Public repos | Total stars | Last synced (UTC) |\n"
+        "| --- | --- | --- | --- |\n"
+        f"| [`{GITHUB_USER}`]({profile_url}) | {stats.public_repos} | {stats.total_stars} "
+        f"| {sync_date.isoformat()} |"
     )
 
 
