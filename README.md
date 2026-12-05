@@ -32,12 +32,8 @@
 📊 **Live Stats:** `10` GitHub repos · `83` stars · `5` HF models · `1` dataset · `3` spaces *(synced 2026-12-05 UTC)*
 <!--END_SECTION:stats-->
 
-<details>
-<summary>🐍 <b>Contribution Snake</b> <i>(click to expand)</i></summary>
-<br />
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CoderBhoid/CoderBhoid/output/github-contribution-grid-snake-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/CoderBhoid/CoderBhoid/output/github-contribution-grid-snake.svg" />
   <img alt="GitHub contribution grid snake animation" src="https://raw.githubusercontent.com/CoderBhoid/CoderBhoid/output/github-contribution-grid-snake.svg" />
 </picture>
-</details>
