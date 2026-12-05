@@ -14,6 +14,12 @@
 - 📰 [**Sednium News**](https://news.sednium.com) ([repo](https://github.com/CoderBhoid/Sednium-News)) — *Clutter-free daily news with RSS*
 - 🧩 [**Minecraft Mods Updater**](https://mcmods.sednium.com) ([repo](https://github.com/CoderBhoid/Minecraft-Mods-Updater)) — *Open-source mod updater*
 
+### 🧠 Models
+
+- 🎨 [**Nyx Image 36M**](https://huggingface.co/Bhoidy/nyx-image-36m) — *Rectified-flow pixel-art text-to-image model (`36M`, ONNX)*
+- 🎬 [**Charon**](https://huggingface.co/Bhoidy/charon-v2-minicpm5-1b) — *Code-to-video Remotion/React model (`1B`, GGUF / Safetensors)*
+- ✨ [**Nyx Image 26M**](https://huggingface.co/Bhoidy/nyx-image-26m) — *Discrete-diffusion pixel-art text-to-image model (`26M`, ONNX)*
+
 ### 🛠️ Open Source & 🤗 HuggingFace
 
 - 🤗 [**`Bhoidy` on HuggingFace**](https://huggingface.co/Bhoidy) — *Models, datasets, and spaces*
