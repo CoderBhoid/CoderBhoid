@@ -58,14 +58,14 @@ def main(argv: list[str] | None = None) -> int:
         today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
         if status:
-            readme_status = run_git(["status", "--porcelain", "--", "README.md"], cwd=REPO_ROOT).stdout.strip()
-            if readme_status:
-                run_git(["add", "README.md"], cwd=REPO_ROOT)
+            profile_status = run_git(["status", "--porcelain", "--", "README.md", "assets/"], cwd=REPO_ROOT).stdout.strip()
+            if profile_status:
+                run_git(["add", "README.md", "assets/"], cwd=REPO_ROOT)
                 commit_and_push(REPO_ROOT, f"chore(pulse): sync profile stats ({today_utc})")
-                print("committed and pushed README.md pulse update")
+                print("committed and pushed profile pulse update")
                 return 0
             if not args.force:
-                print("README.md unchanged; skipping commit with uncommitted non-README files present")
+                print("profile unchanged; skipping commit with uncommitted other files present")
                 return 0
 
         if args.force:

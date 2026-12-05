@@ -25,14 +25,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/update_profile.py
 
-      - name: Commit and push if README changed
+      - name: Commit and push if profile changed
         run: |
           git config user.name "CoderBhoid"
           git config user.email "officialbhoid@gmail.com"
-          if git diff --quiet -- README.md; then
-            echo "No changes to README.md"
+          if git diff --quiet -- README.md assets/; then
+            echo "No changes to profile"
             exit 0
           fi
-          git add README.md
+          git add README.md assets/
           git commit -m "chore(pulse): sync profile stats"
           git push

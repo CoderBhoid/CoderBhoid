@@ -15,7 +15,10 @@ from typing import Any
 
 GITHUB_USER = "CoderBhoid"
 HUGGINGFACE_USER = "Bhoidy"
-DEFAULT_README = Path(__file__).resolve().parent.parent / "README.md"
+DEFAULT_ASSETS = (
+    Path(__file__).resolve().parent.parent / "assets" / "profile-dark.svg",
+    Path(__file__).resolve().parent.parent / "assets" / "profile-light.svg",
+)
 REQUEST_TIMEOUT_SECONDS = 15
 
 
@@ -112,66 +115,91 @@ def fetch_huggingface_stats(username: str) -> HuggingFaceStats | None:
         return None
 
 
-def render_hf_section(stats: HuggingFaceStats) -> str:
-    profile_url = f"https://huggingface.co/{stats.username}"
-    return (
-        "| HuggingFace | Models | Datasets | Spaces | Likes | Followers |\n"
-        "| --- | --- | --- | --- | --- | --- |\n"
-        f"| [`{stats.username}`]({profile_url}) | {stats.models} | {stats.datasets} "
-        f"| {stats.spaces} | {stats.likes} | {stats.followers} |"
+def replace_element_text(svg_text: str, element_id: str, value: str) -> str:
+    pattern = re.compile(
+        rf'(<(?:text|tspan)\b[^>]*\bid="{re.escape(element_id)}"[^>]*>)(.*?)(</(?:text|tspan)>)',
+        re.DOTALL,
     )
+    if not pattern.search(svg_text):
+        raise ValueError(f"Missing SVG element id {element_id!r}")
+    return pattern.sub(lambda m: f"{m.group(1)}{value}{m.group(3)}", svg_text, count=1)
 
 
-def render_pulse_section(stats: GitHubStats, sync_date: date) -> str:
-    profile_url = f"https://github.com/{GITHUB_USER}"
-    return (
-        "| GitHub | Public repos | Total stars | Last synced (UTC) |\n"
-        "| --- | --- | --- | --- |\n"
-        f"| [`{GITHUB_USER}`]({profile_url}) | {stats.public_repos} | {stats.total_stars} "
-        f"| {sync_date.isoformat()} |"
+def pluralize(count: int, singular: str, plural: str | None = None) -> str:
+    return singular if count == 1 else (plural or f"{singular}s")
+
+
+def update_svg_card(
+    svg_text: str,
+    gh_stats: GitHubStats,
+    hf_stats: HuggingFaceStats | None,
+    sync_date: date,
+) -> str:
+    updated = replace_element_text(svg_text, "gh-repos", str(gh_stats.public_repos))
+    updated = replace_element_text(
+        updated, "gh-repos-label", f"{pluralize(gh_stats.public_repos, 'repo')} ·"
     )
+    updated = replace_element_text(updated, "gh-stars", str(gh_stats.total_stars))
+    updated = replace_element_text(updated, "gh-stars-label", pluralize(gh_stats.total_stars, "star"))
+    updated = replace_element_text(updated, "synced-at", f"Synced {sync_date.isoformat()} UTC")
+
+    if hf_stats is not None:
+        updated = replace_element_text(updated, "hf-models", str(hf_stats.models))
+        updated = replace_element_text(
+            updated, "hf-models-label", f"{pluralize(hf_stats.models, 'model')} ·"
+        )
+        updated = replace_element_text(updated, "hf-datasets", str(hf_stats.datasets))
+        updated = replace_element_text(
+            updated, "hf-datasets-label", f"{pluralize(hf_stats.datasets, 'dataset')} ·"
+        )
+        updated = replace_element_text(updated, "hf-spaces", str(hf_stats.spaces))
+        updated = replace_element_text(updated, "hf-spaces-label", pluralize(hf_stats.spaces, "space"))
+
+    return updated
 
 
-def update_readme(readme_path: Path, dry_run: bool = False) -> bool:
-    original = readme_path.read_text(encoding="utf-8")
+def update_profile_assets(asset_paths: tuple[Path, ...], dry_run: bool = False) -> bool:
     token = os.environ.get("GITHUB_TOKEN", "").strip() or None
     today_utc = datetime.now(timezone.utc).date()
 
     gh_stats = fetch_github_stats(GITHUB_USER, token)
-    updated = replace_section(original, "pulse", render_pulse_section(gh_stats, today_utc))
-
     hf_stats = fetch_huggingface_stats(HUGGINGFACE_USER)
-    if hf_stats is not None:
-        updated = replace_section(updated, "hf", render_hf_section(hf_stats))
 
-    changed = updated != original
+    any_changed = False
+    for asset_path in asset_paths:
+        original = asset_path.read_text(encoding="utf-8")
+        updated = update_svg_card(original, gh_stats, hf_stats, today_utc)
+        changed = updated != original
+        any_changed = any_changed or changed
+        if not dry_run and changed:
+            asset_path.write_text(updated, encoding="utf-8")
+            print(f"updated {asset_path}")
+
     if dry_run:
-        print(f"dry-run: changed={changed} public_repos={gh_stats.public_repos} total_stars={gh_stats.total_stars}")
+        print(
+            f"dry-run: changed={any_changed} public_repos={gh_stats.public_repos} "
+            f"total_stars={gh_stats.total_stars}"
+        )
         if hf_stats is not None:
             print(
                 f"dry-run: hf models={hf_stats.models} datasets={hf_stats.datasets} "
                 f"spaces={hf_stats.spaces} likes={hf_stats.likes} followers={hf_stats.followers}"
             )
-        return changed
-
-    if changed:
-        readme_path.write_text(updated, encoding="utf-8")
-        print(f"updated {readme_path}")
-    else:
-        print("no changes to README.md")
-    return changed
+    elif not any_changed:
+        print("no changes to profile assets")
+    return any_changed
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Sync live GitHub and HuggingFace stats into README.md")
-    parser.add_argument("--dry-run", action="store_true", help="Fetch stats and preview outcome without writing README.md")
-    parser.add_argument("--readme", type=Path, default=DEFAULT_README, help="Path to README.md")
+    parser = argparse.ArgumentParser(description="Sync live GitHub and HuggingFace stats into profile SVG cards")
+    parser.add_argument("--dry-run", action="store_true", help="Fetch stats and preview outcome without writing files")
+    parser.add_argument("--assets", nargs="+", type=Path, default=list(DEFAULT_ASSETS), help="SVG asset paths")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    update_readme(args.readme, dry_run=args.dry_run)
+    update_profile_assets(tuple(args.assets), dry_run=args.dry_run)
     return 0
 
 
