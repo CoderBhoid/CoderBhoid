@@ -78,13 +78,9 @@ def main() -> int:
     hf = fetch_huggingface_stats(HUGGINGFACE_USER)
 
     if hf is not None:
-        line = (
-            f"📊 **Live Stats:** `{repos}` GitHub repos · `{stars}` stars · "
-            f"`{hf['models']}` HF models · `{hf['datasets']}` dataset · `{hf['spaces']}` spaces "
-            f"*(synced {today_utc} UTC)*"
-        )
+        line = f"<!-- pulse: repos={repos} stars={stars} hf={hf['models']}/{hf['datasets']}/{hf['spaces']} synced={today_utc} -->"
     else:
-        line = f"📊 **Live Stats:** `{repos}` GitHub repos · `{stars}` stars *(synced {today_utc} UTC)*"
+        line = f"<!-- pulse: repos={repos} stars={stars} synced={today_utc} -->"
 
     original = args.readme.read_text(encoding="utf-8")
     updated = replace_section(original, "stats", line)

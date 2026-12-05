@@ -29,7 +29,7 @@
 - 🧬 [**`PokeTools`**](https://github.com/CoderBhoid/PokeTools) — *Offline-first Pokémon companion app*
 
 <!--START_SECTION:stats-->
-📊 **Live Stats:** `10` GitHub repos · `83` stars · `5` HF models · `1` dataset · `3` spaces *(synced 2026-12-05 UTC)*
+<!-- pulse: repos=10 stars=83 hf=5/1/3 synced=2026-12-05 -->
 <!--END_SECTION:stats-->
 
 <picture>
